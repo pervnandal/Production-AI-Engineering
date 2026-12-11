@@ -14,6 +14,7 @@ langchain-huggingface==1.3.0
 langchain-ollama
 langchain-litellm==0.12.0
 langchain-pinecone>=0.2.13
+langchain-tavily==0.2.18
 langchain-text-splitters>=1.2.0
 langgraph==1.2.25
 litellm==1.112.0
