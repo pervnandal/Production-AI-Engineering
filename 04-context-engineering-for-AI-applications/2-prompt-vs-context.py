@@ -61,53 +61,35 @@ Renewal Date: September 20
 """
 
 
-context_engineering_prompt = (
-    ChatPromptTemplate.from_messages(
-        [
-            (
-                "system",
-                """
-You are a customer support assistant.
+context_engineering_prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            """
+            You are a customer support assistant.
 
-Use the supplied customer information
-to answer the question.
-"""
-            ),
-            (
-                "human",
-                """
-CUSTOMER INFORMATION:
+            Use the supplied customer information
+            to answer the question.
+            """,
+        ),
+        (
+            "human",
+            """
+            CUSTOMER INFORMATION: {context}
 
-{context}
-
-
-QUESTION:
-
-{question}
-"""
-            )
-        ]
-    )
+            QUESTION: {question}
+            """,
+        ),
+    ]
 )
 
 
-context_chain = (
-    context_engineering_prompt
-    | llm
-)
+context_chain = context_engineering_prompt | llm
 
-
-response2 = context_chain.invoke(
-    {
-        "context": customer_context,
-        "question": question
-    }
-)
+response2 = context_chain.invoke({"context": customer_context, "question": question})
 
 
 print("\nCONTEXT ENGINEERING")
 print("-" * 50)
 
-print(
-    response2.content
-)
+print(response2.content)
