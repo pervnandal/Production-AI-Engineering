@@ -27,6 +27,7 @@ lxml==6.2.1
 openai==3.59.0
 pandas==3.1.2
 pinecone>=7.3.0
+pgvector==0.5.1
 psycopg[binary,pool]>=3.3.10
 pydantic>=2.14.4
 pydantic-settings>=2.16.3
