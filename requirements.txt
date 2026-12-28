@@ -1,3 +1,4 @@
+airportsdata==20261207
 beautifulsoup4>=4.15.0
 boto3>=1.44.17
 faiss-cpu==1.16.1
@@ -22,6 +23,7 @@ langchain-pinecone>=0.2.13
 langchain-tavily==0.2.18
 langchain-text-splitters>=1.2.0
 langgraph==1.2.25
+langgraph-checkpoint-postgres==3.3.0
 litellm==1.112.0
 lxml==6.2.1
 openai==3.59.0
@@ -29,6 +31,7 @@ pandas==3.1.2
 pinecone>=7.3.0
 pgvector==0.5.1
 psycopg[binary,pool]>=3.3.10
+pycountry==26.2.16
 pydantic>=2.14.4
 pydantic-settings>=2.16.3
 pypdf>=7.2.0
