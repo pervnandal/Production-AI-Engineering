@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripMate AI — Multi-Agent Travel Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+
+<body>
+    <div class="page-bg" aria-hidden="true">
+        <div class="gradient-circle circle-1"></div>
+        <div class="gradient-circle circle-2"></div>
+        <div class="gradient-circle circle-3"></div>
+    </div>
+
+    <main class="app-container">
+        <header class="hero-section">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                TripMate AI · Multi-Agent Travel Planner
+            </div>
+            <h1>Plan Your Next Trip in Real Time</h1>
+            <p>
+                Coordinated AI agents fetch live flight data, research hotels, and stream a
+                structured day-by-day itinerary with budget breakdowns.
+            </p>
+        </header>
+
+        <section class="planner-card">
+            <div class="card-header">
+                <div>
+                    <h2>Describe your trip</h2>
+                    <p>
+                        Include destination, origin, duration, and budget. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to
+                        launch.
+                    </p>
+                </div>
+
+                <div class="header-controls">
+                    <div id="statusPill" class="status-pill">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Ready</span>
+                    </div>
+                    <span id="elapsedTime" class="meta-chip hidden">0.0s</span>
+                    <button type="button" class="ghost-btn" onclick="startNewThread()">
+                        New Trip
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <textarea id="userInput"
+                    placeholder="e.g., Plan a 7-day Japan trip from Dhaka including flights, mid-range hotels, rail tips, and sightseeing under 2 lakhs BDT..."></textarea>
+
+                <div class="action-stack">
+                    <button id="sendBtn" type="button" onclick="sendMessage()">
+                        <span id="btnText">Generate Plan</span>
+                        <span id="btnLoader" class="loader hidden" aria-hidden="true"></span>
+                    </button>
+                    <button id="stopBtn" type="button" class="stop-btn hidden" onclick="stopStream()">
+                        Stop
+                    </button>
+                </div>
+            </div>
+
+            <div class="quick-prompts" aria-label="Example prompts">
+                <button type="button"
+                    onclick="setPrompt('Plan a complete 7 days Japan trip from Bangladesh including flights, hotels and sightseeing under 2 lakhs.')">
+                    Japan · 7 Days
+                </button>
+                <button type="button"
+                    onclick="setPrompt('Plan a 5 days Dubai trip from Dhaka with flights, hotels and sightseeing.')">
+                    Dubai · 5 Days
+                </button>
+                <button type="button"
+                    onclick="setPrompt('Plan a 7 days Thailand trip from Bangladesh with budget hotels and sightseeing.')">
+                    Thailand · 7 Days
+                </button>
+                <button type="button"
+                    onclick="setPrompt('Plan a 4 days Singapore trip from Delhi with family-friendly hotels and budget breakdown.')">
+                    Singapore · 4 Days
+                </button>
+            </div>
+
+            <div id="pipelineTracker" class="pipeline-tracker hidden" aria-live="polite">
+                <div class="step" data-node="flight_agent">
+                    <span class="step-indicator">1</span>
+                    <div class="step-copy">
+                        <span class="step-title">Flights</span>
+                        <span class="step-sub">Live lookup</span>
+                    </div>
+                </div>
+                <div class="step" data-node="hotel_agent">
+                    <span class="step-indicator">2</span>
+                    <div class="step-copy">
+                        <span class="step-title">Hotels</span>
+                        <span class="step-sub">Web research</span>
+                    </div>
+                </div>
+                <div class="step" data-node="itinerary_agent">
+                    <span class="step-indicator">3</span>
+                    <div class="step-copy">
+                        <span class="step-title">Itinerary</span>
+                        <span class="step-sub">Day planning</span>
+                    </div>
+                </div>
+                <div class="step" data-node="final_agent">
+                    <span class="step-indicator">4</span>
+                    <div class="step-copy">
+                        <span class="step-title">Final Dossier</span>
+                        <span class="step-sub">Streaming plan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="errorBox" class="error-box hidden" role="alert"></section>
+
+        <section id="resultSection" class="result-section hidden">
+            <div class="result-header">
+                <div>
+                    <h2>Your Travel Dossier</h2>
+                    <div class="meta-row">
+                        <span id="threadInfo" class="meta-chip">Thread: -</span>
+                        <span id="llmCallsInfo" class="meta-chip hidden">Agent Steps: 0</span>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" class="copy-btn" onclick="copyResult()">
+                        Copy Markdown
+                    </button>
+                    <button type="button" class="download-btn" onclick="downloadPDF()">
+                        Export PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="output-toolbar">
+                <div class="tabs" role="tablist">
+                    <button id="tabPlan" type="button" class="tab-btn active" role="tab" onclick="switchTab('plan')">
+                        Full Travel Plan
+                    </button>
+                    <button id="tabFlights" type="button" class="tab-btn" role="tab" onclick="switchTab('flights')">
+                        Flight Data
+                    </button>
+                    <button id="tabHotels" type="button" class="tab-btn" role="tab" onclick="switchTab('hotels')">
+                        Hotel Research
+                    </button>
+                </div>
+
+                <nav id="sectionNav" class="section-nav hidden" aria-label="Plan sections"></nav>
+            </div>
+
+            <div id="panelPlan" class="tab-panel">
+                <div id="pdfContent" class="pdf-content">
+                    <div class="pdf-header">
+                        <h1 class="pdf-title">TripMate AI — Travel Dossier</h1>
+                        <p id="pdfMeta" class="pdf-meta"></p>
+                    </div>
+                    <div id="resultBox" class="result-box">
+                        <div class="placeholder-state">Gathering live flights and hotel options before writing your
+                            plan...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panelFlights" class="tab-panel hidden">
+                <div class="raw-card">
+                    <h3>Live Flight Agent Output</h3>
+                    <pre id="flightsRawBox" class="raw-pre">Waiting for flight search results...</pre>
+                </div>
+            </div>
+
+            <div id="panelHotels" class="tab-panel hidden">
+                <div class="raw-card">
+                    <h3>Hotel Research Agent Output</h3>
+                    <div id="hotelsRawBox" class="raw-markdown">Waiting for hotel research results...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Powered by FastAPI · LangGraph · Groq · PostgreSQL · Tavily · AviationStack
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="/static/script.js?v=3"></script>
+</body>
+
+</html>
